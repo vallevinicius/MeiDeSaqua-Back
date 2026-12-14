@@ -1,4 +1,5 @@
 import nodemailer from "nodemailer";
+import { bloco, envolverNoLayout, layoutEmail } from "./layoutEmail";
 
 interface EmailOptions {
   to: string;
@@ -46,9 +47,15 @@ class EmailService {
       from: `"Meidesaqua" <${process.env.MAIL_USER}>`,
       to: to,
       subject: "Confirmação de Cadastro - Meidesaqua",
-      html: `Obrigado por se cadastrar! Por favor, clique no link abaixo para ativar sua conta:<br><br>
-                   <a href="${confirmationUrl}">${confirmationUrl}</a><br><br>
-                   Se você não se cadastrou em nosso site, por favor ignore este e-mail.`,
+      html: layoutEmail({
+        previa: "Confirme seu e-mail para ativar sua conta no MEI de Saquá.",
+        conteudoHtml:
+          bloco.titulo("Confirme seu e-mail") +
+          bloco.saudacao() +
+          bloco.paragrafo("Obrigado por se cadastrar no <strong>MEI de Saquá</strong>! Para ativar sua conta, confirme seu e-mail clicando no botão abaixo.") +
+          bloco.botao("Ativar minha conta", confirmationUrl) +
+          bloco.nota("Se você não se cadastrou no nosso site, ignore este e-mail."),
+      }),
     };
     await this.transporter.sendMail(message);
   }
@@ -62,10 +69,15 @@ class EmailService {
       from: `"Meidesaqua" <${process.env.MAIL_USER}>`,
       to: to,
       subject: "Redefinição de Senha - Meidesaqua",
-      html: `Recebemos um pedido para redefinir a senha da sua conta.<br><br>
-                   Por favor, clique no link abaixo para criar uma nova senha:<br>
-                   <a href="${resetUrl}">${resetUrl}</a><br><br>
-                   Se você não solicitou esta alteração, por favor ignore este e-mail.`,
+      html: layoutEmail({
+        previa: "Crie uma nova senha para sua conta no MEI de Saquá.",
+        conteudoHtml:
+          bloco.titulo("Recuperação de senha") +
+          bloco.saudacao() +
+          bloco.paragrafo("Recebemos um pedido para redefinir a senha da sua conta no <strong>MEI de Saquá</strong>. Para criar uma nova senha, clique no botão abaixo.") +
+          bloco.botao("Redefinir minha senha", resetUrl) +
+          bloco.nota("Se você não solicitou esta alteração, ignore este e-mail. Sua senha continua a mesma."),
+      }),
     };
     await this.transporter.sendMail(message);
   }
@@ -79,10 +91,15 @@ class EmailService {
       from: `"Meidesaqua" <${process.env.MAIL_USER}>`,
       to: to,
       subject: "Confirmação de Alteração de E-mail - Meidesaqua",
-      html: `Recebemos um pedido para alterar o e-mail da sua conta para este endereço.<br><br>
-                   Por favor, clique no link abaixo para confirmar a alteração:<br>
-                   <a href="${confirmationUrl}">${confirmationUrl}</a><br><br>
-                   Se você não solicitou esta alteração, por favor ignore este e-mail.`,
+      html: layoutEmail({
+        previa: "Confirme o novo e-mail da sua conta no MEI de Saquá.",
+        conteudoHtml:
+          bloco.titulo("Confirmação de novo e-mail") +
+          bloco.saudacao() +
+          bloco.paragrafo("Recebemos um pedido para alterar o e-mail da sua conta para este endereço. Para confirmar a alteração, clique no botão abaixo.") +
+          bloco.botao("Confirmar novo e-mail", confirmationUrl) +
+          bloco.nota("Se você não solicitou esta alteração, ignore este e-mail para que nada seja alterado."),
+      }),
     };
     await this.transporter.sendMail(message);
   }
@@ -92,7 +109,7 @@ class EmailService {
       from: `"MeideSaquá" <${process.env.MAIL_USER}>`,
       to: options.to,
       subject: options.subject,
-      html: options.html,
+      html: envolverNoLayout(options.html),
     };
     await this.transporter.sendMail(message);
   }
